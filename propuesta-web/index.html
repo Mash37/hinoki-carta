@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1c0910">
+<title>Hinoki · propuesta de web</title>
+<style>
+@font-face { font-family: "Bagel"; src: url(fuentes/BagelFatOne.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Jost"; src: url(fuentes/Jost.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Marcellus"; src: url(fuentes/Marcellus.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Shippori"; src: url(fuentes/ShipporiMincho-jp-500.woff2) format("woff2"); font-display: swap; }
+:root {
+  --noche: #1c0910; --vino: #3a1220; --vino-2: #5a1a30; --magenta: #c42a8f; --rosa: #e8a3c3; --rosa-2: #f4cfe0;
+  --papel: #f3e6cf; --papel-2: #ead7b6; --tinta: #23141a; --gris: #6d5a60; --linea: rgba(243, 230, 207, .16);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--noche); color: var(--papel); font-family: Jost, "Avenir Next", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.55; font-weight: 400; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.jp { font-family: Shippori, "Hiragino Mincho ProN", serif; }
+.cont { width: min(1160px, 100% - 32px); margin: 0 auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 15px/1 Jost, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; padding: 17px 24px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; transition: transform .15s, background .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn.prim { background: var(--magenta); color: #fff; }
+.btn.prim:hover { background: #d93a9f; }
+.btn.alt { border-color: var(--rosa); color: var(--papel); background: transparent; }
+.btn.osc { background: var(--tinta); color: var(--papel); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.eti { font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: var(--rosa); font-weight: 500; }
+h2 { font-family: Bagel, Marcellus, serif; font-weight: 400; font-size: clamp(34px, 6vw, 58px); line-height: 1.02; margin: 10px 0 18px; letter-spacing: .01em; }
+h2 .r { color: var(--magenta); display: block; }
+
+/* Cabecera */
+.cab { position: sticky; top: 0; z-index: 30; background: rgba(28, 9, 16, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea); }
+.cab .cont { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo .k { font-size: 24px; color: var(--magenta); }
+.logo b { font-family: Marcellus, serif; font-weight: 400; font-size: 23px; letter-spacing: .14em; color: var(--papel); }
+.cab nav { display: flex; gap: 26px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
+.cab nav a { text-decoration: none; opacity: .8; }
+.cab nav a:hover { opacity: 1; color: var(--rosa); }
+.cab .acc { display: flex; align-items: center; gap: 12px; }
+.idioma { font-size: 13px; letter-spacing: .14em; opacity: .7; text-decoration: none; }
+.cab .btn { padding: 12px 18px; font-size: 13px; }
+
+/* Portada */
+.hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 80% 20%, #5a1a30 0%, #2a0d17 45%, var(--noche) 80%); }
+.hero::before { content: ""; position: absolute; inset: 0; background: url(img/fondo.jpg) center top / cover; opacity: .22; mix-blend-mode: screen; }
+.hero .cont { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 48px; padding: 72px 0 88px; }
+.hero h1 { font-family: Bagel, Marcellus, serif; font-weight: 400; font-size: clamp(44px, 6.4vw, 84px); line-height: .98; margin: 14px 0 22px; }
+.hero h1 span { color: var(--magenta); display: block; }
+.hero p.lead { font-size: 20px; max-width: 34ch; color: var(--rosa-2); margin: 0 0 28px; }
+.fecha { display: inline-flex; align-items: center; gap: 14px; padding: 10px 18px 10px 10px; border: 1px solid var(--linea); border-radius: 999px; background: rgba(0,0,0,.25); margin-bottom: 26px; }
+.fecha .dia { background: var(--magenta); color: #fff; border-radius: 999px; width: 54px; height: 54px; display: grid; place-items: center; text-align: center; line-height: 1; font-weight: 700; font-size: 22px; }
+.fecha .dia small { display: block; font-size: 10px; letter-spacing: .1em; font-weight: 500; margin-top: 2px; }
+.fecha b { display: block; font-size: 17px; }
+.fecha span { font-size: 14px; opacity: .8; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.cartel { position: relative; justify-self: center; width: min(360px, 100%); }
+.cartel img { width: 100%; border-radius: 10px; box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); transform: rotate(2.5deg); }
+.cartel .sello { position: absolute; left: -22px; bottom: 34px; background: var(--papel); color: var(--tinta); border-radius: 14px; padding: 12px 16px; transform: rotate(-4deg); box-shadow: 0 16px 30px rgba(0,0,0,.35); font-size: 14px; line-height: 1.3; }
+.cartel .sello b { font-family: Bagel, serif; font-weight: 400; color: var(--magenta); font-size: 22px; display: block; }
+
+/* Datos rápidos */
+.datos { background: var(--papel); color: var(--tinta); }
+.datos .cont { display: grid; grid-template-columns: repeat(4, 1fr); }
+.datos div { padding: 22px 20px; border-left: 1px solid rgba(35,20,26,.12); }
+.datos div:first-child { border-left: 0; }
+.datos small { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--vino-2); font-weight: 600; margin-bottom: 4px; }
+.datos a { text-decoration: none; font-weight: 500; }
+.pendiente { display: inline-block; font-size: 12px; background: #fff1c2; color: #6b4b00; border-radius: 6px; padding: 1px 7px; margin-left: 4px; vertical-align: middle; }
+
+/* Imprescindibles */
+.sec { padding: 96px 0; }
+.sec-cab { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 36px; flex-wrap: wrap; }
+.sec-cab p { max-width: 46ch; margin: 0; color: var(--rosa-2); }
+.platos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.plato { background: linear-gradient(180deg, #2b0e18, #22090f); border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.plato .ft { aspect-ratio: 4 / 3; overflow: hidden; }
+.plato .ft img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.plato:hover .ft img { transform: scale(1.04); }
+.plato .tx { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.plato .nm { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.plato h3 { margin: 0; font-family: Marcellus, serif; font-weight: 400; font-size: 23px; letter-spacing: .02em; }
+.plato .pr { font-weight: 600; color: var(--rosa); white-space: nowrap; font-size: 18px; }
+.plato p { margin: 0; color: rgba(243,230,207,.78); font-size: 15.5px; }
+.firma { align-self: flex-start; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: #fff; background: var(--magenta); border-radius: 999px; padding: 3px 10px; }
+
+/* Carta (papel) */
+.papel { background: var(--papel) url(img/papel.jpg) center / cover; color: var(--tinta); }
+.papel h2 .r { color: var(--magenta); }
+.papel .eti { color: var(--vino-2); }
+.papel .sec-cab p { color: var(--gris); }
+.pestanas { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 26px; scrollbar-width: none; }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestanas button { flex: none; font: 500 15px Jost, sans-serif; padding: 10px 18px; border-radius: 999px; border: 1.5px solid rgba(35,20,26,.25); background: rgba(255,255,255,.4); color: var(--tinta); cursor: pointer; }
+.pestanas button[aria-selected="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.panel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 56px; }
+.panel[hidden] { display: none; }
+.linea { padding: 16px 0; border-bottom: 1px dashed rgba(35,20,26,.22); }
+.linea .nm { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.linea b { font-family: Marcellus, serif; font-weight: 400; font-size: 20px; }
+.linea .pr { font-weight: 600; white-space: nowrap; }
+.linea p { margin: 4px 0 0; font-size: 15px; color: var(--gris); }
+.linea .firma { margin-left: 8px; vertical-align: middle; font-size: 10px; padding: 2px 8px; }
+.carta-pie { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; align-items: center; }
+.carta-pie small { color: var(--gris); flex-basis: 100%; }
+
+/* Compartir */
+.compartir { background: linear-gradient(180deg, var(--noche), #2a0d17); }
+.combos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.combo { border: 1px solid var(--linea); border-radius: 18px; padding: 24px 22px; background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 8px; }
+.combo.top { background: linear-gradient(160deg, var(--vino-2), #2a0d17); border-color: rgba(232,163,195,.4); }
+.combo .num { font-family: Bagel, serif; font-size: 46px; line-height: 1; color: var(--rosa); }
+.combo .num small { font-family: Jost, sans-serif; font-size: 14px; color: var(--papel); opacity: .7; margin-left: 4px; }
+.combo h3 { margin: 0; font-family: Marcellus, serif; font-weight: 400; font-size: 21px; }
+.combo p { margin: 0; font-size: 14.5px; color: rgba(243,230,207,.75); flex: 1; }
+.combo .pr { font-size: 26px; font-weight: 600; }
+.combo .pp { font-size: 13px; opacity: .7; }
+
+/* Experiencia */
+.exp .cont { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.exp .fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.exp .fotos img { border-radius: 16px; aspect-ratio: 3 / 4; object-fit: cover; width: 100%; }
+.exp .fotos img:last-child { margin-top: 48px; }
+.puntos { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 16px; }
+.puntos li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.puntos .jp { font-size: 28px; color: var(--magenta); line-height: 1; text-align: center; }
+.puntos b { display: block; font-size: 18px; }
+.puntos span { color: rgba(243,230,207,.75); font-size: 15.5px; }
+
+/* Visita */
+.visita { background: var(--papel); color: var(--tinta); }
+.visita .eti { color: var(--vino-2); }
+.visita .cont { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: stretch; }
+.ficha { display: grid; gap: 22px; align-content: start; }
+.ficha small { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--vino-2); font-weight: 600; margin-bottom: 4px; }
+.ficha p { margin: 0; }
+.mapa { border-radius: 18px; overflow: hidden; min-height: 380px; border: 1px solid rgba(35,20,26,.15); background: var(--papel-2); }
+.mapa iframe { width: 100%; height: 100%; min-height: 380px; border: 0; display: block; }
+
+/* Pie y barra móvil */
+footer { padding: 54px 0 120px; border-top: 1px solid var(--linea); font-size: 14px; color: rgba(243,230,207,.65); }
+footer .cont { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.barra-movil { display: none; }
+
+/* Notas de la propuesta */
+.ver-notas { position: fixed; right: 18px; bottom: 18px; z-index: 50; font: 600 14px Jost, sans-serif; background: #fff1c2; color: #4a3500; border: 0; border-radius: 999px; padding: 13px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.4); cursor: pointer; }
+.nota { display: none; position: absolute; z-index: 20; max-width: 300px; background: #fff1c2; color: #3d2c00; border-radius: 12px; padding: 12px 14px 12px 44px; font-size: 14px; line-height: 1.4; box-shadow: 0 14px 30px rgba(0,0,0,.35); text-align: left; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.nota::before { content: attr(data-n); position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: #c48a00; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.nota b { display: block; margin-bottom: 2px; }
+body.notas .nota { display: block; }
+.rel { position: relative; }
+
+@media (max-width: 960px) {
+  .cab nav { display: none; }
+  .hero .cont, .exp .cont, .visita .cont { grid-template-columns: 1fr; }
+  .hero .cont { padding: 40px 0 64px; gap: 40px; }
+  .cartel { width: min(320px, 82%); }
+  .platos { grid-template-columns: 1fr 1fr; }
+  .combos { grid-template-columns: 1fr 1fr; }
+  .panel { grid-template-columns: 1fr; }
+  .datos .cont { grid-template-columns: 1fr 1fr; }
+  .datos div:nth-child(3) { border-left: 0; }
+  .datos div:nth-child(n+3) { border-top: 1px solid rgba(35,20,26,.12); }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .sec { padding: 64px 0; }
+  .cab .btn, .idioma { display: none; }
+  .platos, .combos { grid-template-columns: 1fr; }
+  .hero p.lead { font-size: 18px; }
+  .cartel { width: 230px; }
+  .cartel .sello { left: -14px; font-size: 13px; }
+  .ctas .btn { flex: 1 1 100%; }
+  .exp .fotos img:last-child { margin-top: 28px; }
+  .barra-movil { display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(28,9,16,.96); border-top: 1px solid var(--linea); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+  .barra-movil a { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; font-size: 12px; letter-spacing: .06em; padding: 7px 0; border-radius: 12px; }
+  .barra-movil a.prim { background: var(--magenta); color: #fff; }
+  .barra-movil svg { width: 21px; height: 21px; }
+  .ver-notas { bottom: 86px; right: 12px; }
+  .nota { position: relative !important; inset: auto !important; max-width: none; width: 100%; flex-basis: 100%; grid-column: 1 / -1; margin: 12px 0 0; transform: none; }
+  body.notas .fecha { flex-wrap: wrap; border-radius: 18px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2-.2-.2-.4-.3Z"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-carta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"/></symbol>
+</svg>
+
+<header class="cab">
+  <div class="cont">
+    <a class="logo" href="#inicio"><span class="k jp">檜</span><b>HINOKI</b></a>
+    <nav aria-label="Secciones">
+      <a href="#imprescindibles">Platos</a><a href="#carta">Carta</a><a href="#compartir">Para compartir</a><a href="#experiencia">Experiencia</a><a href="#visita">Visita</a>
+    </nav>
+    <div class="acc rel">
+      <a class="idioma" href="#">EN</a>
+      <a class="btn prim" href="#reservar">Reservar</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="cont">
+    <div class="rel">
+      <div class="eti">Japanese Kitchen &amp; Sushi · Muelle Uno, Málaga</div>
+      <h1>Sushi frente<br>al mar <span>de Málaga</span></h1>
+      <div class="fecha rel">
+        <div class="dia">23<small>NOV</small></div>
+        <div><b>Abrimos el lunes 23 de noviembre</b><span id="cuenta">Reserva ya tu mesa para la primera semana</span></div>
+        <div class="nota" data-n="1" style="left: 0; top: calc(100% + 10px);"><b>Fecha concreta, no «muy pronto».</b>La web actual dice «abre muy pronto» en todas las páginas. Una fecha y una cuenta atrás dan motivo para reservar hoy.</div>
+      </div>
+      <p class="lead">Nigiris, rolls signature y cocina caliente japonesa en el puerto. Ven por la comida, quédate por lo que se siente.</p>
+      <div class="ctas rel" id="reservar">
+        <a class="btn prim" href="https://wa.me/34603130877?text=Hola%2C%20quiero%20reservar%20mesa%20en%20Hinoki" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Reservar por WhatsApp</a>
+        <a class="btn alt" href="tel:+34603130877"><svg><use href="#i-tel"/></svg>Llamar</a>
+        <a class="btn alt" href="#carta"><svg><use href="#i-carta"/></svg>Ver la carta</a>
+        <div class="nota" data-n="2" style="left: 0; top: calc(100% + 10px);"><b>Reservar en un toque.</b>Hoy «Reservar mesa» lleva a otra página que solo dice «llámenos». Aquí se reserva desde la portada por WhatsApp o llamada directa (hay que confirmar que ese número tiene WhatsApp).</div>
+      </div>
+    </div>
+    <div class="cartel rel">
+      <img src="img/portada.jpg" alt="Portada de la carta de Hinoki: una geisha entre flores de cerezo" width="900" height="1273">
+      <div class="sello"><b>檜 Hinoki</b>La carta nueva,<br>en español e inglés</div>
+      <div class="nota" data-n="3" style="right: 0; top: 10px;"><b>La identidad de la carta nueva.</b>La geisha y el cerezo de la carta son lo más reconocible de Hinoki. La web actual usa fotos genéricas que podrían ser de cualquier restaurante.</div>
+    </div>
+  </div>
+</section>
+
+<section class="datos">
+  <div class="cont rel">
+    <div><small>Dónde</small><a href="#visita">Muelle Uno, local 52 · Málaga</a></div>
+    <div><small>Horario</small>Por definir <span class="pendiente">pendiente</span></div>
+    <div><small>Reservas</small><a href="tel:+34603130877">+34 603 13 08 77</a></div>
+    <div><small>Carta</small><a href="#carta">Sushi, rolls y cocina caliente</a></div>
+    <div class="nota" data-n="4" style="right: 16px; top: calc(100% + 8px);"><b>Lo que la gente busca, a la vista.</b>Dónde, cuándo, cómo reservar y qué se come, en la primera pantalla. Hoy el horario y el mapa dicen «por confirmar» y están escondidos en «Visita».</div>
+  </div>
+</section>
+
+<section class="sec" id="imprescindibles">
+  <div class="cont">
+    <div class="sec-cab rel">
+      <div><div class="eti">Los imprescindibles</div><h2>Lo que vas a <span class="r">pedir otra vez</span></h2></div>
+      <p>Nuestros platos signature: técnica japonesa, producto del Mediterráneo y un toque de la casa.</p>
+      <div class="nota" data-n="5" style="right: 0; top: 100%;"><b>Platos con foto y precio en la portada.</b>Es lo que convence a reservar. En la web actual la portada no enseña ningún plato ni ningún precio.</div>
+    </div>
+    <div class="platos">
+      <article class="plato"><div class="ft"><img src="img/salmon.jpg" alt="Corte de salmón" loading="lazy"></div><div class="tx"><span class="firma">Signature</span><div class="nm"><h3>Niji roll</h3><span class="pr">19,00 €</span></div><p>Cangrejo, aguacate y pepino cubiertos con láminas de atún, salmón y hamachi.</p></div></article>
+      <article class="plato"><div class="ft"><img src="img/entrantes.jpg" alt="Entrantes japoneses" loading="lazy"></div><div class="tx"><span class="firma">Signature</span><div class="nm"><h3>Tres bocados Hinoki</h3><span class="pr">16,00 €</span></div><p>Brioche tostado con hamachi y yuzu kosho, salmón con miso blanco e ikura, y atún con wasabi.</p></div></article>
+      <article class="plato"><div class="ft"><img src="img/arroz.jpg" alt="Arroz de sushi" loading="lazy"></div><div class="tx"><span class="firma">Signature</span><div class="nm"><h3>Solomillo yakiniku don</h3><span class="pr">25,00 €</span></div><p>Láminas de solomillo glaseadas con tare de la casa sobre arroz japonés.</p></div></article>
+      <article class="plato"><div class="ft"><img src="img/salmon.jpg" alt="Corte de pescado" loading="lazy" style="object-position: top"></div><div class="tx"><span class="firma">Signature</span><div class="nm"><h3>Tataki de bonito</h3><span class="pr">16,00 €</span></div><p>Bonito marcado con ponzu de maracuyá, berenjena a la parrilla y polvo de miso.</p></div></article>
+      <article class="plato"><div class="ft"><img src="img/entrantes.jpg" alt="Rolls" loading="lazy" style="object-position: right"></div><div class="tx"><span class="firma">Signature</span><div class="nm"><h3>Ebi maguro roll</h3><span class="pr">20,00 €</span></div><p>Langostino en tempura y aguacate con tartar de atún picante y crujiente de arroz.</p></div></article>
+      <article class="plato"><div class="ft"><img src="img/postres.jpg" alt="Postres japoneses" loading="lazy"></div><div class="tx"><span class="firma">Para compartir</span><div class="nm"><h3>Cajita dulce Hinoki</h3><span class="pr">16,00 €</span></div><p>Ocho bocados: mochis, trufas de sake y té verde, bizcocho de té y mini dorayakis.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec papel" id="carta">
+  <div class="cont">
+    <div class="sec-cab rel">
+      <div><div class="eti">La carta</div><h2>Elige sin <span class="r">dar vueltas</span></h2></div>
+      <p>Una muestra por apartado. La carta completa, con alérgenos, se abre o se descarga en PDF.</p>
+      <div class="nota" data-n="6" style="right: 0; top: 100%;"><b>Carta corta y por pestañas.</b>Hoy es una página muy larga, sin fotos, y con erratas («Nasu no Miso SuSignature», «Consulte al personal» repetido en varios platos).</div>
+    </div>
+    <div class="pestanas" role="tablist" aria-label="Apartados de la carta">
+      <button role="tab" aria-selected="true" data-p="p1">Para empezar</button>
+      <button role="tab" aria-selected="false" data-p="p2">Sashimi y tartares</button>
+      <button role="tab" aria-selected="false" data-p="p3">Nigiri</button>
+      <button role="tab" aria-selected="false" data-p="p4">Rolls</button>
+      <button role="tab" aria-selected="false" data-p="p5">Arroces y noodles</button>
+      <button role="tab" aria-selected="false" data-p="p6">Postres</button>
+    </div>
+    <div class="panel" id="p1" role="tabpanel">
+      <div class="linea"><div class="nm"><b>Edamame</b><span class="pr">5,50 €</span></div><p>Vainas de soja al vapor, con sal Maldon o con un toque picante.</p></div>
+      <div class="linea"><div class="nm"><b>Sopa miso</b><span class="pr">6,00 €</span></div><p>Caldo de miso con tofu, wakame y cebolleta fresca.</p></div>
+      <div class="linea"><div class="nm"><b>Nasu no miso <span class="firma">Signature</span></b><span class="pr">8,50 €</span></div><p>Berenjena fría con vinagreta de miso, cebollino y brotes tiernos.</p></div>
+      <div class="linea"><div class="nm"><b>Gyozas · 4 uds.</b><span class="pr">8,00 €</span></div><p>De pato, pollo curry, cerdo, langostino o kale (vegana).</p></div>
+      <div class="linea"><div class="nm"><b>Pollo karaage</b><span class="pr">9,50 €</span></div><p>Pollo crujiente con sweet chili y teriyaki, sésamo y cebolleta.</p></div>
+      <div class="linea"><div class="nm"><b>Ebi kushiyaki · 2 brochetas</b><span class="pr">10,90 €</span></div><p>Brochetas de langostino con salsa cremosa picante.</p></div>
+    </div>
+    <div class="panel" id="p2" role="tabpanel" hidden>
+      <div class="linea"><div class="nm"><b>Tartar de salmón</b><span class="pr">15,00 €</span></div><p>Salmón a cuchillo con soja, sésamo, ikura y hoja de arroz.</p></div>
+      <div class="linea"><div class="nm"><b>Tartar de atún</b><span class="pr">17,00 €</span></div><p>Con dashi shoyu, yema, aceite de sésamo ume y tobiko negro.</p></div>
+      <div class="linea"><div class="nm"><b>Usuzukuri de hamachi</b><span class="pr">16,50 €</span></div><p>Láminas finas con crema de aguacate, lima y polvo de aceituna negra.</p></div>
+      <div class="linea"><div class="nm"><b>Sashimi moriawase · 12 piezas</b><span class="pr">26,90 €</span></div><p>Atún, salmón, hamachi y lubina: tres cortes de cada pescado.</p></div>
+    </div>
+    <div class="panel" id="p3" role="tabpanel" hidden>
+      <div class="linea"><div class="nm"><b>Maguro · atún</b><span class="pr">7,50 €</span></div><p>Dos piezas, con un toque de kimchi.</p></div>
+      <div class="linea"><div class="nm"><b>Sake aburi · salmón</b><span class="pr">8,00 €</span></div><p>Salmón flambeado con alioli de wasabi.</p></div>
+      <div class="linea"><div class="nm"><b>Hamachi yuzu</b><span class="pr">7,00 €</span></div><p>Con un toque de yuzu kosho.</p></div>
+      <div class="linea"><div class="nm"><b>Solomillo, codorniz y trufa <span class="firma">Signature</span></b><span class="pr">9,00 €</span></div><p>Una pieza, con huevo de codorniz y crema de trufa.</p></div>
+    </div>
+    <div class="panel" id="p4" role="tabpanel" hidden>
+      <div class="linea"><div class="nm"><b>California kani</b><span class="pr">12,50 €</span></div><p>Cangrejo, pepino y aguacate con masago naranja. 8 piezas.</p></div>
+      <div class="linea"><div class="nm"><b>Ebi tempura aburi</b><span class="pr">16,00 €</span></div><p>Langostino crujiente, queso y aguacate con salmón flambeado.</p></div>
+      <div class="linea"><div class="nm"><b>Kaisen ebi <span class="firma">Signature</span></b><span class="pr">18,00 €</span></div><p>Langostino en tempura, emulsión de yuzu y crujiente de miso.</p></div>
+      <div class="linea"><div class="nm"><b>Pink veggie</b><span class="pr">12,00 €</span></div><p>Zanahoria, aguacate y pepino con mostaza y miel, y remolacha.</p></div>
+    </div>
+    <div class="panel" id="p5" role="tabpanel" hidden>
+      <div class="linea"><div class="nm"><b>Yakimeshi de pluma ibérica</b><span class="pr">18,00 €</span></div><p>Arroz japonés salteado con pluma ibérica, huevo y shiitake.</p></div>
+      <div class="linea"><div class="nm"><b>Donburi de pollo teriyaki</b><span class="pr">17,00 €</span></div><p>Contramuslo glaseado sobre arroz japonés con huevo.</p></div>
+      <div class="linea"><div class="nm"><b>Udon de langostino</b><span class="pr">18,00 €</span></div><p>Udon salteado con langostinos, verduras, soja y sésamo.</p></div>
+      <div class="linea"><div class="nm"><b>Yakisoba vegana</b><span class="pr">14,00 €</span></div><p>Fideos con verduras, shiitake y champiñones.</p></div>
+    </div>
+    <div class="panel" id="p6" role="tabpanel" hidden>
+      <div class="linea"><div class="nm"><b>Cajita dulce Hinoki · 8 bocados</b><span class="pr">16,00 €</span></div><p>Mochis, trufas de sake y té verde, bizcocho de té y dorayakis.</p></div>
+      <div class="linea"><div class="nm"><b>Helado de matcha</b><span class="pr">6,50 €</span></div><p>Helado cremoso de té verde japonés.</p></div>
+      <div class="linea"><div class="nm"><b>Dorayakis</b><span class="pr">7,50 €</span></div><p>De Nutella, dulce de leche o Lotus.</p></div>
+      <div class="linea"><div class="nm"><b>Cheesecake</b><span class="pr">7,50 €</span></div><p>Tarta de queso.</p></div>
+    </div>
+    <div class="carta-pie">
+      <a class="btn osc" href="#">Ver la carta completa</a>
+      <a class="btn osc" href="#" style="background: transparent; color: var(--tinta); border-color: var(--tinta);">Descargar en PDF</a>
+      <small>Precios con IVA. Si tienes alguna alergia o intolerancia, avísanos antes de pedir: te indicamos los alérgenos de cada plato.</small>
+    </div>
+  </div>
+</section>
+
+<section class="sec compartir" id="compartir">
+  <div class="cont">
+    <div class="sec-cab rel">
+      <div><div class="eti">Para compartir</div><h2>Ven en grupo, <span class="r">pide al centro</span></h2></div>
+      <p>Nuestras selecciones de sushi, pensadas para la mesa. Ideales para cenas de amigos, celebraciones y empresas.</p>
+      <div class="nota" data-n="7" style="right: 0; top: 100%;"><b>Vender la mesa, no el plato.</b>Las selecciones suben el gasto por mesa y son lo que buscan los grupos. En la web actual están al final de la carta, sin destacar.</div>
+    </div>
+    <div class="combos">
+      <div class="combo"><div class="num">12<small>piezas</small></div><h3>Hinoki 12</h3><p>California kani, sake hana y cuatro nigiris variados.</p><div class="pr">24,00 €</div><div class="pp">Para 1–2 personas</div></div>
+      <div class="combo"><div class="num">18<small>piezas</small></div><h3>Hinoki 18</h3><p>Añade seis hosomakis de atún a la selección.</p><div class="pr">30,00 €</div><div class="pp">Para 2 personas</div></div>
+      <div class="combo"><div class="num">22<small>piezas</small></div><h3>Hinoki 22</h3><p>Doble de california kani, sake hana, hosomakis y nigiris.</p><div class="pr">35,00 €</div><div class="pp">Para 2–3 personas</div></div>
+      <div class="combo top"><div class="num">50<small>piezas</small></div><h3>Table Feast</h3><p>Lo mejor de la casa: Niji, Negitoro, rolls, hosomakis y ocho nigiris.</p><div class="pr">79,00 €</div><div class="pp">Para 4–6 personas</div></div>
+    </div>
+    <div class="ctas" style="margin-top: 28px;">
+      <a class="btn prim" href="https://wa.me/34603130877?text=Hola%2C%20queremos%20reservar%20para%20un%20grupo%20en%20Hinoki" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Reservar para un grupo</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec exp" id="experiencia">
+  <div class="cont">
+    <div class="fotos"><img src="img/salmon.jpg" alt="Corte de salmón en la barra" loading="lazy"><img src="img/arroz.jpg" alt="Arroz de sushi a mano" loading="lazy"></div>
+    <div class="rel">
+      <div class="eti">La experiencia</div>
+      <h2>Oficio japonés, <span class="r">calidez de Málaga</span></h2>
+      <p>En Hinoki cada detalle tiene un propósito: la precisión de la barra de sushi, el producto fresco y una bienvenida cercana en tu mesa.</p>
+      <ul class="puntos">
+        <li><span class="jp">鮮</span><div><b>Producto fresco</b><span>Pescado seleccionado cada día y cortado a cuchillo en la barra.</span></div></li>
+        <li><span class="jp">技</span><div><b>Técnica japonesa</b><span>Arroz de sushi, cortes y salsas hechos en casa, como en Japón.</span></div></li>
+        <li><span class="jp">酒</span><div><b>Sake y cócteles</b><span>Para empezar la noche o alargarla un poco más junto al mar.</span></div></li>
+      </ul>
+      <div class="nota" data-n="8" style="left: 0; top: 100%;"><b>Menos texto, más motivos.</b>La web actual repite la misma idea en muchos párrafos largos. Aquí son tres motivos claros, cada uno en una línea.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec visita" id="visita">
+  <div class="cont">
+    <div class="ficha rel">
+      <div><div class="eti">Visita</div><h2 style="margin-bottom: 0">Te esperamos <span class="r">junto al mar</span></h2></div>
+      <div><small>Dirección</small><p>Paseo de la Farola, centro comercial Muelle Uno, local 52<br>29016 Málaga</p></div>
+      <div><small>Horario</small><p>Por definir <span class="pendiente">pendiente</span></p></div>
+      <div><small>Reservas y contacto</small><p><a href="tel:+34603130877">+34 603 13 08 77</a><br><a href="mailto:info@hinokisushi.es">info@hinokisushi.es</a></p></div>
+      <div class="ctas">
+        <a class="btn osc" href="https://www.google.com/maps/search/?api=1&amp;query=Hinoki+Muelle+Uno+local+52+M%C3%A1laga" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Cómo llegar</a>
+      </div>
+      <div class="nota" data-n="9" style="left: 0; top: 100%;"><b>Mapa real y correo corregido.</b>Hoy la página «Visita» dice «Mapa por confirmar», y el correo está mal escrito: «hinokisushu.es» en vez de «hinokisushi.es».</div>
+    </div>
+    <div class="mapa"><iframe title="Mapa de Muelle Uno, Málaga" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Muelle+Uno+local+52,+M%C3%A1laga&amp;output=embed"></iframe></div>
+  </div>
+</section>
+
+<footer>
+  <div class="cont">
+    <div><span class="jp" style="color: var(--magenta)">檜</span> HINOKI · Japanese Kitchen &amp; Sushi · Muelle Uno, Málaga</div>
+    <div>Alérgenos · Aviso legal · Privacidad · Cookies</div>
+  </div>
+</footer>
+
+<nav class="barra-movil rel" aria-label="Acciones rápidas">
+  <a href="#carta"><svg><use href="#i-carta"/></svg>Carta</a>
+  <a class="prim" href="https://wa.me/34603130877?text=Hola%2C%20quiero%20reservar%20mesa%20en%20Hinoki" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Reservar</a>
+  <a href="#visita"><svg><use href="#i-pin"/></svg>Llegar</a>
+</nav>
+
+<button class="ver-notas" id="verNotas" type="button" aria-pressed="false">Ver mejoras propuestas</button>
+
+<script>
+document.querySelectorAll('.pestanas button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.pestanas button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== b.dataset.p; });
+}));
+const btn = document.getElementById('verNotas');
+btn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('notas');
+  btn.setAttribute('aria-pressed', String(on));
+  btn.textContent = on ? 'Ocultar mejoras' : 'Ver mejoras propuestas';
+});
+(function cuenta() {
+  const el = document.getElementById('cuenta');
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const dias = Math.round((new Date(2026, 10, 23) - hoy) / 86400000);
+  if (dias > 1) el.textContent = 'Faltan ' + dias + ' días · reserva ya tu mesa';
+  else if (dias === 1) el.textContent = 'Abrimos mañana · reserva ya tu mesa';
+  else if (dias === 0) el.textContent = '¡Hoy abrimos! Te esperamos';
+  else el.textContent = 'Ya estamos abiertos · reserva tu mesa';
+})();
+</script>
+</body>
+</html>
