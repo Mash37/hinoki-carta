@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7a2131">
+<title>Pedido Hinoki</title>
+<style>
+:root {
+  --vino: #7a2131; --vino-suave: #f7ecee; --tinta: #2b2226; --gris: #6f5f65; --gris-claro: #8a7a80;
+  --linea: #eadde2; --fondo: #fbf8f9; --carta: #ffffff; --ama: #fff6d6; --rojo: #a3341f;
+  --frio-bg: #e3f1f8; --frio: #24607a; --fresco-bg: #e4f2e6; --fresco: #23683a;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: "Avenir Next", Avenir, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--tinta); background: var(--fondo); font-size: 15px; line-height: 1.35; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+header { background: var(--vino); color: #fff; padding: 18px 16px 14px; }
+header h1 { margin: 0; font-size: 22px; letter-spacing: .04em; }
+header h1 span { font-weight: 500; font-size: 17px; letter-spacing: 0; opacity: .9; }
+header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+.aviso { margin: 12px 16px 0; background: var(--vino-suave); border-left: 3px solid var(--vino); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; color: #4a3f43; }
+.barra { position: sticky; top: 0; z-index: 5; background: var(--fondo); padding: 10px 0 8px; border-bottom: 1px solid var(--linea); }
+.buscar { display: flex; gap: 8px; padding: 0 16px; }
+.buscar input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid #d6c5cb; border-radius: 10px; background: #fff; }
+.buscar button { font: inherit; font-size: 13px; border: 1px solid #d6c5cb; background: #fff; color: var(--tinta); border-radius: 10px; padding: 0 12px; white-space: nowrap; }
+.buscar button[aria-pressed="true"] { background: var(--vino); border-color: var(--vino); color: #fff; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px 0; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips a { flex: none; font-size: 13px; text-decoration: none; color: var(--vino); background: #fff; border: 1px solid #e2cfd5; border-radius: 99px; padding: 5px 11px; }
+main { padding: 0 16px; max-width: 760px; margin: 0 auto; }
+h2 { color: var(--vino); font-size: 18px; margin: 22px 0 8px; scroll-margin-top: 110px; }
+.nota-sec { color: var(--gris); font-size: 13px; margin: -2px 0 8px; }
+.prod { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.cab { display: flex; gap: 12px; align-items: center; }
+.cab img { width: 64px; height: 64px; object-fit: contain; flex: none; border-radius: 8px; background: #fff; }
+.cab b { display: block; font-size: 15.5px; }
+.jp { color: var(--gris-claro); font-size: 13px; }
+.tag { display: inline-block; font-size: 11.5px; border-radius: 99px; padding: 1px 8px; margin-top: 3px; }
+.tag.cong { background: var(--frio-bg); color: var(--frio); }
+.tag.fresco { background: var(--fresco-bg); color: var(--fresco); font-weight: 700; }
+.nota { font-size: 12.5px; color: var(--gris); font-style: italic; margin-top: 6px; }
+.var { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0 2px; border-top: 1px solid #f2e9ec; margin-top: 10px; }
+.var .cod { font-weight: 700; font-variant-numeric: tabular-nums; }
+.var .fmt { font-size: 13.5px; }
+.var .tar { font-size: 11.5px; color: var(--gris-claro); }
+.var .pre { font-size: 13.5px; text-align: right; white-space: nowrap; }
+.var .pre small { color: var(--gris); }
+.falta { color: var(--rojo); font-size: 12.5px; }
+.cant { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.paso { display: flex; align-items: center; border: 1.5px solid var(--vino); border-radius: 10px; overflow: hidden; background: var(--ama); }
+.paso button { width: 42px; height: 40px; border: 0; background: #fff; color: var(--vino); font-size: 22px; line-height: 1; }
+.paso input { width: 64px; height: 40px; border: 0; border-left: 1px solid #e2cfd5; border-right: 1px solid #e2cfd5; text-align: center; font: inherit; font-size: 17px; font-weight: 600; background: var(--ama); color: var(--tinta); }
+.paso + span { font-size: 13px; color: var(--gris); margin-left: 6px; }
+.tot { font-weight: 700; font-size: 16px; color: var(--vino); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tot.vacio { color: #c9b9bf; font-weight: 500; }
+.sin { color: var(--rojo); font-size: 13px; padding-top: 8px; }
+.oculto { display: none !important; }
+.vacio-busq { text-align: center; color: var(--gris); padding: 30px 0; }
+.pie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--linea); box-shadow: 0 -4px 18px rgba(43,34,38,.08); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; }
+.pie div { flex: 1; min-width: 0; }
+.pie small { display: block; color: var(--gris); font-size: 12.5px; }
+.pie strong { font-size: 20px; color: var(--vino); font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 16px; background: var(--vino); color: #fff; }
+.btn.sec { background: #fff; color: var(--vino); border: 1.5px solid var(--vino); }
+.btn:disabled { opacity: .45; }
+dialog { border: 0; padding: 0; width: 100%; max-width: min(640px, 100vw); max-height: 92vh; border-radius: 18px 18px 0 0; margin: auto auto 0; background: var(--fondo); color: var(--tinta); }
+dialog::backdrop { background: rgba(43,34,38,.45); }
+@media (min-width: 700px) { dialog { border-radius: 18px; margin: auto; } }
+.hoja { padding: 16px; }
+.hoja h3 { margin: 0 0 4px; color: var(--vino); font-size: 19px; display: flex; justify-content: space-between; align-items: center; }
+.hoja h3 button { border: 0; background: none; font-size: 26px; color: var(--gris); padding: 0 4px; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.campos label { font-size: 12.5px; color: var(--gris); display: flex; flex-direction: column; gap: 3px; }
+.campos label.ancho { grid-column: 1 / -1; }
+.campos input, .campos textarea { min-width: 0; width: 100%; font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid #d6c5cb; border-radius: 9px; background: #fff; color: var(--tinta); }
+.lista { background: #fff; border: 1px solid var(--linea); border-radius: 12px; }
+.lista div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 12px; border-top: 1px solid #f2e9ec; font-size: 14px; }
+.lista div:first-child { border-top: 0; }
+.lista small { color: var(--gris); }
+.lista .r { text-align: right; font-weight: 600; white-space: nowrap; }
+.sumas { margin: 10px 2px; font-size: 14px; }
+.sumas p { display: flex; justify-content: space-between; margin: 3px 0; }
+.sumas .grande { font-size: 18px; font-weight: 700; color: var(--vino); }
+.acciones { display: grid; gap: 8px; margin-top: 12px; }
+.leve { font-size: 12.5px; color: var(--gris); margin: 8px 2px 0; }
+.borrar { background: none; border: 0; color: var(--rojo); font: inherit; font-size: 14px; padding: 10px; margin-top: 4px; }
+.toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 14px; z-index: 30; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.ver { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HINOKI <span>· Pedido de apertura</span></h1>
+  <p>COMINPORT · tarifa de noviembre de 2026 · precios sin IVA</p>
+</header>
+<div class="aviso"><b>Inauguración: lunes 23 de noviembre.</b> Secos y congelados conviene recibirlos el jueves 19 o el viernes 20. Los productos <b>Fresco</b> se piden para el sábado 21 o domingo 22. Lo que escribas se queda guardado en este móvil.</div>
+<div class="barra">
+  <div class="buscar">
+    <input id="buscar" type="search" placeholder="Buscar producto o código" aria-label="Buscar producto o código">
+    <button id="soloPedido" type="button" aria-pressed="false">Solo lo pedido</button>
+  </div>
+  <nav class="chips" id="chips"></nav>
+</div>
+<main id="lista"></main>
+<div class="pie">
+  <div><small id="cuantos">Nada pedido todavía</small><strong id="total">0,00 €</strong></div>
+  <button class="btn" id="verPedido" type="button" disabled>Ver pedido</button>
+</div>
+<dialog id="hoja">
+  <div class="hoja">
+    <h3>Tu pedido <button type="button" id="cerrar" aria-label="Cerrar">×</button></h3>
+    <div class="campos">
+      <label>Fecha del pedido<input id="d-fecha" type="date"></label>
+      <label>Persona de contacto<input id="d-contacto" type="text" autocomplete="name"></label>
+      <label>Entrega secos y congelados<input id="d-entrega" type="text" placeholder="Ej.: viernes 20"></label>
+      <label>Entrega frescos<input id="d-frescos" type="text" placeholder="Ej.: sábado 21"></label>
+      <label class="ancho">Observaciones u otros productos<textarea id="d-obs" rows="2"></textarea></label>
+    </div>
+    <div class="lista" id="resumen"></div>
+    <div class="sumas" id="sumas"></div>
+    <div class="acciones">
+      <button class="btn" id="compartir" type="button">Enviar PDF (WhatsApp, correo…)</button>
+      <button class="btn sec" id="descargar" type="button">Descargar PDF</button>
+      <button class="btn sec" id="copiar" type="button">Copiar como texto</button>
+    </div>
+    <p class="leve">Los productos por kg se cobran por el peso real: su total es aproximado.</p>
+    <button class="borrar" id="vaciar" type="button">Vaciar el pedido</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="datos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<script>
+const CLAVE = 'hinoki-pedido-cominport-v1';
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const eur = (x) => x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const num = (t) => { const v = parseFloat(String(t ?? '').replace(/\s/g, '').replace(',', '.')); return isNaN(v) || v <= 0 ? 0 : Math.round(v * 1000) / 1000; };
+const cantTxt = (q) => String(q).replace('.', ',');
+const ud = (u) => (u === 'unidad' ? 'ud.' : u);
+const TAGS = { cong: '<span class="tag cong">❄ Congelado</span>', fresco: '<span class="tag fresco">Fresco</span>' };
+
+let estado = { q: {}, d: {} };
+try { const g = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (g && g.q) estado = g; } catch (e) {}
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
+
+const filas = [];
+PEDIDO.secciones.forEach((s, si) => s.prods.forEach((p) => p.v.forEach((v) => filas.push({ ...v, prod: p, sec: s.titulo, si }))));
+const porCodigo = Object.fromEntries(filas.map((f) => [f.c, f]));
+
+function pintar() {
+  $('chips').innerHTML = PEDIDO.secciones.map((s, i) => '<a href="#s' + i + '">' + esc(s.titulo) + '</a>').join('');
+  $('lista').innerHTML = PEDIDO.secciones.map((s, i) => '<section data-sec="' + i + '"><h2 id="s' + i + '">' + esc(s.titulo) + '</h2>' + (s.nota ? '<p class="nota-sec">' + esc(s.nota) + '</p>' : '') +
+    s.prods.map((p) => '<article class="prod" data-busca="' + esc((p.n + ' ' + p.v.map((v) => v.c + ' ' + v.t + ' ' + v.f).join(' ')).toLowerCase()) + '">' +
+      '<div class="cab"><img src="fotos/' + esc(p.foto) + '.jpg" alt="" loading="lazy"><div><b>' + esc(p.n) + '</b>' + (p.jp ? '<span class="jp">' + esc(p.jp) + '</span><br>' : '') + (TAGS[p.tag] || '') + '</div></div>' +
+      (p.nota ? '<div class="nota">' + esc(p.nota) + '</div>' : '') +
+      (p.v.length ? p.v.map(filaHtml).join('') : '<div class="sin">No hay ningún producto de la tarifa que encaje.</div>') +
+    '</article>').join('') + '</section>').join('') + '<p class="vacio-busq oculto" id="nada">No hay productos que coincidan.</p>';
+  filas.forEach((f) => actualizarFila(f.c));
+}
+function filaHtml(v) {
+  const q = estado.q[v.c] || 0;
+  return '<div class="var" data-c="' + v.c + '"><div><span class="cod">' + v.c + '</span> ' + (v.f ? '<span class="fmt">· ' + esc(v.f) + '</span>' : '') + (v.t ? '<div class="tar">' + esc(v.t) + '</div>' : '') + '</div>' +
+    '<div class="pre">' + (v.p != null ? '<b>' + eur(v.p) + '</b><small> / ' + esc(v.u) + '</small>' : '<span class="falta">Precio a confirmar</span>') + '</div>' +
+    '<div class="cant"><div style="display:flex;align-items:center"><div class="paso"><button type="button" data-paso="-1" aria-label="Quitar">−</button>' +
+    '<input inputmode="decimal" enterkeyhint="done" aria-label="Cantidad de ' + v.c + '" value="' + (q ? cantTxt(q) : '') + '" placeholder="0"><button type="button" data-paso="1" aria-label="Añadir">+</button></div>' +
+    '<span>' + esc(ud(v.u || '')) + '</span></div><span class="tot vacio">—</span></div></div>';
+}
+function actualizarFila(c) {
+  const el = document.querySelector('.var[data-c="' + c + '"]');
+  if (!el) return;
+  const f = porCodigo[c], q = estado.q[c] || 0, t = el.querySelector('.tot');
+  if (q && f.p != null) { t.textContent = eur(q * f.p); t.classList.remove('vacio'); }
+  else if (q) { t.textContent = 'a confirmar'; t.classList.remove('vacio'); }
+  else { t.textContent = '—'; t.classList.add('vacio'); }
+}
+function pedidos() { return filas.filter((f) => estado.q[f.c]); }
+function sumas() {
+  let base = 0, iva = 0;
+  pedidos().forEach((f) => { if (f.p != null) { const t = estado.q[f.c] * f.p; base += t; iva += t * f.iva / 100; } });
+  return { base, iva };
+}
+function actualizarPie() {
+  const n = pedidos().length, s = sumas();
+  $('total').textContent = eur(s.base);
+  $('cuantos').textContent = n ? n + (n === 1 ? ' producto' : ' productos') + ' · total sin IVA' : 'Nada pedido todavía';
+  $('verPedido').disabled = !n;
+}
+function poner(c, q) {
+  q = num(q);
+  if (q) estado.q[c] = q; else delete estado.q[c];
+  guardar(); actualizarFila(c); actualizarPie();
+}
+$('lista').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-paso]');
+  if (!b) return;
+  const fila = b.closest('.var'), c = fila.dataset.c, kg = porCodigo[c].u === 'kg';
+  const paso = (kg ? 0.5 : 1) * Number(b.dataset.paso);
+  const q = Math.max(0, Math.round(((estado.q[c] || 0) + paso) * 1000) / 1000);
+  fila.querySelector('input').value = q ? cantTxt(q) : '';
+  poner(c, q);
+});
+$('lista').addEventListener('input', (e) => {
+  if (e.target.tagName !== 'INPUT') return;
+  e.target.value = e.target.value.replace(/[^0-9.,]/g, '');
+  poner(e.target.closest('.var').dataset.c, e.target.value);
+});
+$('lista').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+
+function filtrar() {
+  const t = $('buscar').value.trim().toLowerCase(), solo = $('soloPedido').getAttribute('aria-pressed') === 'true';
+  let visibles = 0;
+  document.querySelectorAll('.prod').forEach((a) => {
+    const conPedido = [...a.querySelectorAll('.var')].some((v) => estado.q[v.dataset.c]);
+    const ver = (!t || a.dataset.busca.includes(t)) && (!solo || conPedido);
+    a.classList.toggle('oculto', !ver); if (ver) visibles++;
+  });
+  document.querySelectorAll('section[data-sec]').forEach((s) => s.classList.toggle('oculto', !s.querySelector('.prod:not(.oculto)')));
+  $('nada').classList.toggle('oculto', visibles > 0);
+}
+$('buscar').addEventListener('input', filtrar);
+$('soloPedido').addEventListener('click', (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); filtrar(); });
+
+const CAMPOS = ['fecha', 'contacto', 'entrega', 'frescos', 'obs'];
+CAMPOS.forEach((k) => $('d-' + k).addEventListener('input', (e) => { estado.d[k] = e.target.value; guardar(); }));
+function fechaTxt() { const v = estado.d.fecha; if (!v) return ''; const [a, m, d] = v.split('-'); return d + '/' + m + '/' + a; }
+function abrirHoja() {
+  if (!estado.d.fecha) { const h = new Date(); estado.d.fecha = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); guardar(); }
+  CAMPOS.forEach((k) => { $('d-' + k).value = estado.d[k] || ''; });
+  $('resumen').innerHTML = pedidos().map((f) => '<div><span><b>' + f.c + '</b> · ' + esc(f.prod.n) + (f.f ? '<br><small>' + esc(f.f) + '</small>' : '') + '<br><small>' + cantTxt(estado.q[f.c]) + ' ' + esc(ud(f.u)) + (f.p != null ? ' × ' + eur(f.p) : '') + '</small></span><span class="r">' + (f.p != null ? eur(estado.q[f.c] * f.p) : 'a confirmar') + '</span></div>').join('');
+  const s = sumas();
+  $('sumas').innerHTML = '<p class="grande"><span>Total sin IVA</span><span>' + eur(s.base) + '</span></p><p><span>IVA aproximado</span><span>' + eur(s.iva) + '</span></p><p><span>Total con IVA aproximado</span><span>' + eur(s.base + s.iva) + '</span></p>';
+  $('compartir').classList.toggle('oculto', !(navigator.canShare && window.File));
+  $('hoja').showModal();
+}
+$('verPedido').addEventListener('click', abrirHoja);
+$('cerrar').addEventListener('click', () => $('hoja').close());
+$('hoja').addEventListener('click', (e) => { if (e.target === $('hoja')) $('hoja').close(); });
+
+function aviso(t) { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('ver'), 2200); }
+function nombreArchivo() { return 'Hinoki_pedido_COMINPORT' + (estado.d.fecha ? '_' + estado.d.fecha : '') + '.pdf'; }
+function crearPdf() {
+  if (!window.jspdf) throw new Error('sin-libreria');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const V = [122, 33, 49];
+  doc.setTextColor(...V); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('HINOKI · Pedido de apertura', 14, 18);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90, 80, 85);
+  doc.text('Proveedor: COMINPORT · tarifa de noviembre de 2026 · precios sin IVA', 14, 24);
+  const datos = [['Fecha del pedido', fechaTxt()], ['Persona de contacto', estado.d.contacto || ''], ['Entrega secos y congelados', estado.d.entrega || ''], ['Entrega frescos', estado.d.frescos || '']];
+  let y = 31;
+  datos.forEach(([k, v], i) => { const x = i % 2 ? 108 : 14; if (i && !(i % 2)) y += 6; doc.setTextColor(120, 110, 115); doc.text(k + ':', x, y); doc.setTextColor(43, 34, 38); doc.text(v || '—', x + doc.getTextWidth(k + ': ') , y); });
+  const cuerpo = pedidos().map((f) => [f.c, f.prod.n + (f.f ? '\n' + f.f : '') + (f.prod.tag === 'fresco' ? '\nFresco' : ''), cantTxt(estado.q[f.c]) + ' ' + ud(f.u), f.p != null ? eur(f.p) + ' / ' + ud(f.u) : 'a confirmar', f.p != null ? eur(estado.q[f.c] * f.p) : 'a confirmar']);
+  const s = sumas();
+  doc.autoTable({
+    startY: y + 6, head: [['Código', 'Producto', 'Cantidad', 'Precio sin IVA', 'Total']], body: cuerpo,
+    foot: [['', 'Total sin IVA', '', '', eur(s.base)], ['', 'IVA aproximado', '', '', eur(s.iva)], ['', 'Total con IVA aproximado', '', '', eur(s.base + s.iva)]],
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, textColor: [43, 34, 38], valign: 'middle' },
+    headStyles: { fillColor: V, textColor: 255 }, footStyles: { fillColor: [247, 236, 238], textColor: V, fontStyle: 'bold' },
+    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 18 }, 2: { cellWidth: 22, halign: 'right' }, 3: { cellWidth: 32, halign: 'right' }, 4: { cellWidth: 26, halign: 'right', fontStyle: 'bold' } },
+    alternateRowStyles: { fillColor: [251, 248, 249] }, margin: { left: 14, right: 14 },
+  });
+  let fy = doc.lastAutoTable.finalY + 8;
+  doc.setFontSize(9); doc.setTextColor(90, 80, 85);
+  if (estado.d.obs) { const l = doc.splitTextToSize('Observaciones: ' + estado.d.obs, 182); if (fy + l.length * 5 > 285) { doc.addPage(); fy = 18; } doc.text(l, 14, fy); fy += l.length * 4.5 + 3; }
+  if (fy > 285) { doc.addPage(); fy = 18; }
+  doc.text('Los productos por kg se cobran por el peso real: su total es aproximado.', 14, fy);
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140, 125, 130); doc.text('Hinoki · pedido COMINPORT · página ' + i + ' de ' + n, 196, 290, { align: 'right' }); }
+  return doc;
+}
+function conPdf(fn) {
+  try { fn(crearPdf()); }
+  catch (e) { aviso(e.message === 'sin-libreria' ? 'Hace falta conexión a internet para crear el PDF' : 'No se pudo crear el PDF'); }
+}
+$('descargar').addEventListener('click', () => conPdf((doc) => doc.save(nombreArchivo())));
+$('compartir').addEventListener('click', () => conPdf(async (doc) => {
+  const archivo = new File([doc.output('blob')], nombreArchivo(), { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: 'Pedido Hinoki', text: 'Pedido de apertura de Hinoki para COMINPORT' }); }
+    catch (e) { if (e.name !== 'AbortError') doc.save(nombreArchivo()); }
+  } else doc.save(nombreArchivo());
+}));
+$('copiar').addEventListener('click', async () => {
+  const s = sumas();
+  const lineas = ['Pedido HINOKI · COMINPORT' + (fechaTxt() ? ' · ' + fechaTxt() : '')];
+  if (estado.d.entrega) lineas.push('Entrega secos y congelados: ' + estado.d.entrega);
+  if (estado.d.frescos) lineas.push('Entrega frescos: ' + estado.d.frescos);
+  lineas.push('');
+  pedidos().forEach((f) => lineas.push(f.c + ' · ' + f.prod.n + (f.f ? ' (' + f.f + ')' : '') + ' → ' + cantTxt(estado.q[f.c]) + ' ' + ud(f.u)));
+  lineas.push('', 'Total aproximado sin IVA: ' + eur(s.base));
+  if (estado.d.obs) lineas.push('Observaciones: ' + estado.d.obs);
+  if (estado.d.contacto) lineas.push('Contacto: ' + estado.d.contacto);
+  try { await navigator.clipboard.writeText(lineas.join('\n')); aviso('Pedido copiado: pégalo en WhatsApp'); }
+  catch (e) { aviso('No se pudo copiar en este navegador'); }
+});
+$('vaciar').addEventListener('click', () => {
+  if (!confirm('¿Vaciar todo el pedido? Se borran las cantidades y los datos de entrega.')) return;
+  estado = { q: {}, d: {} }; guardar(); $('hoja').close(); pintar(); actualizarPie(); filtrar();
+});
+pintar(); actualizarPie();
+</script>
+</body>
+</html>
