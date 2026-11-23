@@ -85,16 +85,41 @@ dialog::backdrop { background: rgba(43,34,38,.45); }
 .acciones { display: grid; gap: 8px; margin-top: 12px; }
 .leve { font-size: 12.5px; color: var(--gris); margin: 8px 2px 0; }
 .borrar { background: none; border: 0; color: var(--rojo); font: inherit; font-size: 14px; padding: 10px; margin-top: 4px; }
+.herr { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 16px 0; }
+.herr button { font: inherit; font-size: 14px; font-weight: 600; border: 1.5px solid var(--vino); background: #fff; color: var(--vino); border-radius: 10px; padding: 8px 12px; }
+.herr button[aria-pressed="true"] { background: var(--vino); color: #fff; }
+.prod-acc { display: flex; gap: 14px; justify-content: flex-end; margin-top: 8px; }
+.prod-acc button { font: inherit; font-size: 13.5px; border: 0; background: none; color: var(--vino); padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.prod-acc button.apagar { color: var(--gris); }
+.prod.inactivo { opacity: .75; }
+.sinfoto { width: 64px; height: 64px; flex: none; border-radius: 8px; background: var(--vino-suave); display: grid; place-items: center; color: var(--vino); font-size: 24px; }
+.editada { font-size: 11.5px; color: var(--vino); margin-left: 6px; }
+.campos select { min-width: 0; width: 100%; font: inherit; font-size: 15px; padding: 9px 8px; border: 1px solid #d6c5cb; border-radius: 9px; background: #fff; color: var(--tinta); }
+.ref { background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 4px 10px; margin-bottom: 8px; }
+.ref .campos { grid-template-columns: 1fr 1fr 1fr; margin: 8px 0; }
+.ref .campos label.dos { grid-column: span 2; }
+.ref-pie { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--gris); padding-bottom: 6px; }
+.ref-pie button { font: inherit; font-size: 13.5px; border: 0; background: none; color: var(--rojo); padding: 4px 0; }
+.foto-ed { display: flex; gap: 12px; align-items: center; margin: 4px 0 10px; }
+.foto-ed img { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid var(--linea); }
+.foto-ed label { font-size: 14px; color: var(--vino); font-weight: 600; }
+.foto-ed button { font: inherit; font-size: 13.5px; border: 0; background: none; color: var(--rojo); }
+.sub-ed { font-size: 13px; color: var(--gris); font-weight: 600; margin: 14px 0 6px; }
 .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 14px; z-index: 30; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .toast.ver { opacity: 1; }
 </style>
 </head>
 <body>
 <header>
-  <h1>HINOKI <span>· Pedido de apertura</span></h1>
+  <h1>HINOKI <span>· Pedido a COMINPORT</span></h1>
   <p>COMINPORT · tarifa de noviembre de 2026 · precios sin IVA</p>
 </header>
-<div class="aviso"><b>Inauguración: lunes 23 de noviembre.</b> Secos y congelados conviene recibirlos el jueves 19 o el viernes 20. Los productos <b>Fresco</b> se piden para el sábado 21 o domingo 22. Lo que escribas se queda guardado en este móvil.</div>
+<div class="aviso">Lo que escribas y los productos que añadas o cambies se quedan guardados <b>en este móvil</b>. Para que otra persona haga el pedido en papel, usa <b>Lista para imprimir</b>.</div>
+<div class="herr">
+  <button type="button" id="nuevoProd">+ Añadir producto</button>
+  <button type="button" id="listaPdf">Lista para imprimir</button>
+  <button type="button" id="verInactivos" aria-pressed="false" class="oculto"></button>
+</div>
 <div class="barra">
   <div class="buscar">
     <input id="buscar" type="search" placeholder="Buscar producto o código" aria-label="Buscar producto o código">
@@ -128,6 +153,7 @@ dialog::backdrop { background: rgba(43,34,38,.45); }
     <button class="borrar" id="vaciar" type="button">Vaciar el pedido</button>
   </div>
 </dialog>
+<dialog id="editor"><div class="hoja" id="editorCuerpo"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="datos.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -141,45 +167,76 @@ const num = (t) => { const v = parseFloat(String(t ?? '').replace(/\s/g, '').rep
 const cantTxt = (q) => String(q).replace('.', ',');
 const ud = (u) => (u === 'unidad' ? 'ud.' : u);
 const TAGS = { cong: '<span class="tag cong">❄ Congelado</span>', fresco: '<span class="tag fresco">Fresco</span>' };
+const UNIDADES = ['kg', 'unidad', 'paquete', 'bolsa', 'caja', 'botella', 'bidón'];
+const IVAS = [4, 10, 21];
+const LADO_FOTO = 400;
 
-let estado = { q: {}, d: {} };
+// q: cantidades por fila · d: datos de entrega · ed: cambios a productos de la tarifa (por su foto) · nuevos: productos añadidos aquí.
+let estado = { q: {}, d: {}, ed: {}, nuevos: [] };
 try { const g = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (g && g.q) estado = g; } catch (e) {}
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
+estado.ed = estado.ed || {}; estado.nuevos = estado.nuevos || []; estado.d = estado.d || {};
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); return true; } catch (e) { aviso('No queda espacio en este móvil: prueba con una foto más pequeña'); return false; } };
 
-const filas = [];
-PEDIDO.secciones.forEach((s, si) => s.prods.forEach((p) => p.v.forEach((v) => filas.push({ ...v, prod: p, sec: s.titulo, si }))));
-const porCodigo = Object.fromEntries(filas.map((f) => [f.c, f]));
+let secciones = [], productos = {}, filas = [], porClave = {}, verInactivos = false;
+// La tarifa (datos.js) con los cambios de este móvil encima; las filas se identifican por su código original (k), aunque luego se edite.
+function montar() {
+  productos = {};
+  secciones = PEDIDO.secciones.map((s, si) => ({ titulo: s.titulo, nota: s.nota, prods: s.prods.map((p) => {
+    const base = { id: p.foto, si, tarifa: true, n: p.n, jp: p.jp || '', tag: p.tag || '', nota: p.nota || '', img: 'fotos/' + p.foto + '.jpg', oculto: false, v: p.v.map((v) => ({ ...v, k: v.c })) };
+    const e = estado.ed[p.foto];
+    const prod = e ? { ...base, ...e, editado: true } : base;
+    productos[prod.id] = prod;
+    return prod;
+  }) }));
+  estado.nuevos.forEach((p) => { const prod = { ...p, tarifa: false, img: p.img || '' }; productos[prod.id] = prod; (secciones[p.si] || secciones[secciones.length - 1]).prods.push(prod); });
+  filas = [];
+  secciones.forEach((s) => s.prods.forEach((p) => { if (!p.oculto) p.v.forEach((v) => filas.push({ ...v, prod: p, sec: s.titulo })); }));
+  porClave = Object.fromEntries(filas.map((f) => [f.k, f]));
+}
 
+function fotoHtml(p) { return p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '<span class="sinfoto" aria-hidden="true">🛒</span>'; }
 function pintar() {
-  $('chips').innerHTML = PEDIDO.secciones.map((s, i) => '<a href="#s' + i + '">' + esc(s.titulo) + '</a>').join('');
-  $('lista').innerHTML = PEDIDO.secciones.map((s, i) => '<section data-sec="' + i + '"><h2 id="s' + i + '">' + esc(s.titulo) + '</h2>' + (s.nota ? '<p class="nota-sec">' + esc(s.nota) + '</p>' : '') +
-    s.prods.map((p) => '<article class="prod" data-busca="' + esc((p.n + ' ' + p.v.map((v) => v.c + ' ' + v.t + ' ' + v.f).join(' ')).toLowerCase()) + '">' +
-      '<div class="cab"><img src="fotos/' + esc(p.foto) + '.jpg" alt="" loading="lazy"><div><b>' + esc(p.n) + '</b>' + (p.jp ? '<span class="jp">' + esc(p.jp) + '</span><br>' : '') + (TAGS[p.tag] || '') + '</div></div>' +
+  montar();
+  const inactivos = Object.values(productos).filter((p) => p.oculto).length;
+  if (!inactivos) verInactivos = false;
+  const bi = $('verInactivos');
+  bi.classList.toggle('oculto', !inactivos);
+  bi.setAttribute('aria-pressed', String(verInactivos));
+  bi.textContent = verInactivos ? 'Volver al pedido' : 'No se compran (' + inactivos + ')';
+  const visibles = secciones.map((s, i) => ({ s, i, prods: s.prods.filter((p) => !!p.oculto === verInactivos) })).filter((x) => x.prods.length);
+  $('chips').innerHTML = visibles.map(({ s, i }) => '<a href="#s' + i + '">' + esc(s.titulo) + '</a>').join('');
+  $('lista').innerHTML = (verInactivos ? '<p class="nota-sec" style="margin-top:16px">Estos productos no salen en el pedido ni en la lista. Toca «Volver a comprar» para recuperarlos.</p>' : '') +
+    visibles.map(({ s, i, prods }) => '<section data-sec="' + i + '"><h2 id="s' + i + '">' + esc(s.titulo) + '</h2>' + (s.nota && !verInactivos ? '<p class="nota-sec">' + esc(s.nota) + '</p>' : '') +
+    prods.map((p) => '<article class="prod' + (p.oculto ? ' inactivo' : '') + '" data-id="' + esc(p.id) + '" data-busca="' + esc((p.n + ' ' + p.v.map((v) => v.c + ' ' + v.t + ' ' + v.f).join(' ')).toLowerCase()) + '">' +
+      '<div class="cab">' + fotoHtml(p) + '<div><b>' + esc(p.n) + '</b>' + (p.jp ? '<span class="jp">' + esc(p.jp) + '</span><br>' : '') + (TAGS[p.tag] || '') +
+      (!p.tarifa ? '<span class="editada">Añadido</span>' : p.editado && !p.oculto ? '<span class="editada">Editado</span>' : '') + '</div></div>' +
       (p.nota ? '<div class="nota">' + esc(p.nota) + '</div>' : '') +
-      (p.v.length ? p.v.map(filaHtml).join('') : '<div class="sin">No hay ningún producto de la tarifa que encaje.</div>') +
+      (p.oculto ? '' : p.v.length ? p.v.map(filaHtml).join('') : '<div class="sin">Sin referencia de COMINPORT: toca «Editar» para ponerle código y precio.</div>') +
+      '<div class="prod-acc">' + (p.oculto ? '<button type="button" data-acc="activar">Volver a comprar</button>' : '<button type="button" data-acc="editar">Editar</button><button type="button" class="apagar" data-acc="ocultar">No comprar</button>') + '</div>' +
     '</article>').join('') + '</section>').join('') + '<p class="vacio-busq oculto" id="nada">No hay productos que coincidan.</p>';
-  filas.forEach((f) => actualizarFila(f.c));
+  filas.forEach((f) => actualizarFila(f.k));
+  actualizarPie(); filtrar();
 }
 function filaHtml(v) {
-  const q = estado.q[v.c] || 0;
-  return '<div class="var" data-c="' + v.c + '"><div><span class="cod">' + v.c + '</span> ' + (v.f ? '<span class="fmt">· ' + esc(v.f) + '</span>' : '') + (v.t ? '<div class="tar">' + esc(v.t) + '</div>' : '') + '</div>' +
-    '<div class="pre">' + (v.p != null ? '<b>' + eur(v.p) + '</b><small> / ' + esc(v.u) + '</small>' : '<span class="falta">Precio a confirmar</span>') + '</div>' +
+  const q = estado.q[v.k] || 0;
+  return '<div class="var" data-k="' + esc(v.k) + '"><div><span class="cod">' + esc(v.c || 'Sin código') + '</span> ' + (v.f ? '<span class="fmt">· ' + esc(v.f) + '</span>' : '') + (v.t ? '<div class="tar">' + esc(v.t) + '</div>' : '') + '</div>' +
+    '<div class="pre">' + (v.p != null ? '<b>' + eur(v.p) + '</b><small> / ' + esc(ud(v.u)) + '</small>' : '<span class="falta">Precio a confirmar</span>') + '</div>' +
     '<div class="cant"><div style="display:flex;align-items:center"><div class="paso"><button type="button" data-paso="-1" aria-label="Quitar">−</button>' +
-    '<input inputmode="decimal" enterkeyhint="done" aria-label="Cantidad de ' + v.c + '" value="' + (q ? cantTxt(q) : '') + '" placeholder="0"><button type="button" data-paso="1" aria-label="Añadir">+</button></div>' +
+    '<input inputmode="decimal" enterkeyhint="done" aria-label="Cantidad de ' + esc(v.c || 'este producto') + '" value="' + (q ? cantTxt(q) : '') + '" placeholder="0"><button type="button" data-paso="1" aria-label="Añadir">+</button></div>' +
     '<span>' + esc(ud(v.u || '')) + '</span></div><span class="tot vacio">—</span></div></div>';
 }
-function actualizarFila(c) {
-  const el = document.querySelector('.var[data-c="' + c + '"]');
+function actualizarFila(k) {
+  const el = document.querySelector('.var[data-k="' + CSS.escape(k) + '"]');
   if (!el) return;
-  const f = porCodigo[c], q = estado.q[c] || 0, t = el.querySelector('.tot');
+  const f = porClave[k], q = estado.q[k] || 0, t = el.querySelector('.tot');
   if (q && f.p != null) { t.textContent = eur(q * f.p); t.classList.remove('vacio'); }
   else if (q) { t.textContent = 'a confirmar'; t.classList.remove('vacio'); }
   else { t.textContent = '—'; t.classList.add('vacio'); }
 }
-function pedidos() { return filas.filter((f) => estado.q[f.c]); }
+function pedidos() { return filas.filter((f) => estado.q[f.k]); }
 function sumas() {
   let base = 0, iva = 0;
-  pedidos().forEach((f) => { if (f.p != null) { const t = estado.q[f.c] * f.p; base += t; iva += t * f.iva / 100; } });
+  pedidos().forEach((f) => { if (f.p != null) { const t = estado.q[f.k] * f.p; base += t; iva += t * (f.iva || 0) / 100; } });
   return { base, iva };
 }
 function actualizarPie() {
@@ -188,37 +245,159 @@ function actualizarPie() {
   $('cuantos').textContent = n ? n + (n === 1 ? ' producto' : ' productos') + ' · total sin IVA' : 'Nada pedido todavía';
   $('verPedido').disabled = !n;
 }
-function poner(c, q) {
+function poner(k, q) {
   q = num(q);
-  if (q) estado.q[c] = q; else delete estado.q[c];
-  guardar(); actualizarFila(c); actualizarPie();
+  if (q) estado.q[k] = q; else delete estado.q[k];
+  guardar(); actualizarFila(k); actualizarPie();
 }
 $('lista').addEventListener('click', (e) => {
+  const acc = e.target.closest('button[data-acc]');
+  if (acc) {
+    const id = acc.closest('.prod').dataset.id;
+    if (acc.dataset.acc === 'editar') abrirEditor(id);
+    else ocultar(id, acc.dataset.acc === 'ocultar');
+    return;
+  }
   const b = e.target.closest('button[data-paso]');
   if (!b) return;
-  const fila = b.closest('.var'), c = fila.dataset.c, kg = porCodigo[c].u === 'kg';
+  const fila = b.closest('.var'), k = fila.dataset.k, kg = porClave[k].u === 'kg';
   const paso = (kg ? 0.5 : 1) * Number(b.dataset.paso);
-  const q = Math.max(0, Math.round(((estado.q[c] || 0) + paso) * 1000) / 1000);
+  const q = Math.max(0, Math.round(((estado.q[k] || 0) + paso) * 1000) / 1000);
   fila.querySelector('input').value = q ? cantTxt(q) : '';
-  poner(c, q);
+  poner(k, q);
 });
 $('lista').addEventListener('input', (e) => {
   if (e.target.tagName !== 'INPUT') return;
   e.target.value = e.target.value.replace(/[^0-9.,]/g, '');
-  poner(e.target.closest('.var').dataset.c, e.target.value);
+  poner(e.target.closest('.var').dataset.k, e.target.value);
 });
 $('lista').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+
+// ---------- Productos: inhabilitar, editar, añadir ----------
+function cambiosDe(p) {
+  if (!p.tarifa) return estado.nuevos.find((x) => x.id === p.id);
+  if (!estado.ed[p.id]) estado.ed[p.id] = {};
+  return estado.ed[p.id];
+}
+function ocultar(id, si) {
+  const p = productos[id];
+  cambiosDe(p).oculto = si;
+  if (guardar()) { pintar(); aviso(si ? p.n + ': ya no sale en el pedido' : p.n + ': vuelve al pedido'); }
+}
+$('verInactivos').addEventListener('click', () => { verInactivos = !verInactivos; pintar(); window.scrollTo(0, 0); });
+$('nuevoProd').addEventListener('click', () => abrirEditor(null));
+
+let ed = null;
+const refVacia = () => ({ k: '', c: '', f: '', t: '', p: null, u: 'unidad', iva: 10 });
+function opciones(lista, actual, texto) { return lista.map((x) => '<option value="' + esc(x) + '"' + (String(x) === String(actual) ? ' selected' : '') + '>' + esc(texto ? texto(x) : x) + '</option>').join(''); }
+function abrirEditor(id) {
+  const p = id ? productos[id] : null;
+  ed = { id, tarifa: p ? p.tarifa : false, img: p ? p.img : '', fotoCambiada: false,
+    v: p && p.v.length ? p.v.map((v) => ({ ...v })) : [refVacia()] };
+  const sec = p ? p.si : 0;
+  $('editorCuerpo').innerHTML = '<h3>' + (p ? 'Editar producto' : 'Añadir producto') + ' <button type="button" data-ed="cerrar" aria-label="Cerrar">×</button></h3>' +
+    '<div class="campos">' +
+    '<label class="ancho">Nombre<input id="e-n" type="text" value="' + esc(p ? p.n : '') + '" placeholder="Ej.: Salsa de soja Wanjashan"></label>' +
+    (p ? '' : '<label class="ancho">Sección<select id="e-sec">' + secciones.map((s, i) => '<option value="' + i + '"' + (i === sec ? ' selected' : '') + '>' + esc(s.titulo) + '</option>').join('') + '</select></label>') +
+    '<label>Tipo<select id="e-tag">' + opciones(['', 'fresco', 'cong'], p ? p.tag : '', (x) => ({ '': 'Normal', fresco: 'Fresco', cong: 'Congelado' }[x])) + '</select></label>' +
+    '<label>Nombre en japonés<input id="e-jp" type="text" value="' + esc(p ? p.jp : '') + '"></label>' +
+    '<label class="ancho">Nota (opcional)<input id="e-nota" type="text" value="' + esc(p ? p.nota : '') + '"></label></div>' +
+    '<div class="sub-ed">Foto</div><div class="foto-ed" id="e-foto"></div>' +
+    '<div class="sub-ed">Referencias de COMINPORT</div><div id="e-refs"></div>' +
+    '<button type="button" class="btn sec" data-ed="ref" style="width:100%">+ Otra referencia</button>' +
+    '<div class="acciones"><button type="button" class="btn" data-ed="guardar">Guardar</button></div>' +
+    (p && p.tarifa && p.editado ? '<button type="button" class="borrar" data-ed="original">Volver a como venía en la tarifa</button>' : '') +
+    (p && !p.tarifa ? '<button type="button" class="borrar" data-ed="borrar">Borrar este producto</button>' : '');
+  pintarFotoEd(); pintarRefs();
+  $('editor').showModal();
+}
+function pintarFotoEd() {
+  $('e-foto').innerHTML = (ed.img ? '<img src="' + esc(ed.img) + '" alt="">' : '<span class="sinfoto" aria-hidden="true">🛒</span>') +
+    '<div><label>' + (ed.img ? 'Cambiar foto' : 'Poner foto') + '<input type="file" accept="image/*" id="e-archivo" hidden></label>' +
+    (ed.img ? '<br><button type="button" data-ed="sinfoto">Quitar foto</button>' : '') + '</div>';
+}
+function leerRefs() {
+  document.querySelectorAll('#e-refs .ref').forEach((el, i) => {
+    const v = ed.v[i], val = (n) => el.querySelector('[data-r="' + n + '"]').value;
+    v.c = val('c').trim(); v.f = val('f').trim(); v.u = val('u'); v.iva = Number(val('iva'));
+    const pr = num(val('p')); v.p = pr || null;
+  });
+}
+function pintarRefs() {
+  $('e-refs').innerHTML = ed.v.length ? ed.v.map((v, i) => '<div class="ref"><div class="campos">' +
+    '<label>Código<input data-r="c" type="text" inputmode="numeric" value="' + esc(v.c) + '"></label>' +
+    '<label class="dos">Formato<input data-r="f" type="text" value="' + esc(v.f) + '" placeholder="Ej.: botella 1 L"></label>' +
+    '<label>Precio sin IVA<input data-r="p" type="text" inputmode="decimal" value="' + (v.p != null ? cantTxt(v.p) : '') + '" placeholder="€"></label>' +
+    '<label>Unidad<select data-r="u">' + opciones(UNIDADES.includes(v.u) ? UNIDADES : UNIDADES.concat(v.u), v.u, ud) + '</select></label>' +
+    '<label>IVA<select data-r="iva">' + opciones(IVAS, v.iva || 10, (x) => x + ' %') + '</select></label></div>' +
+    '<div class="ref-pie"><span>' + (v.t ? 'Tarifa: ' + esc(v.t) : '') + '</span><button type="button" data-ed="quitar" data-i="' + i + '">Quitar</button></div></div>').join('')
+    : '<p class="leve" style="margin:0 2px 8px">Sin referencia: no se puede pedir hasta que le pongas una.</p>';
+}
+async function fotoReducida(archivo) {
+  const img = await createImageBitmap(archivo);
+  const k = Math.min(1, LADO_FOTO / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
+}
+$('editor').addEventListener('change', async (e) => {
+  if (e.target.id !== 'e-archivo' || !e.target.files[0]) return;
+  try { ed.img = await fotoReducida(e.target.files[0]); ed.fotoCambiada = true; pintarFotoEd(); }
+  catch (err) { aviso('No se pudo leer esa foto'); }
+});
+$('editor').addEventListener('click', (e) => {
+  if (e.target === $('editor')) { $('editor').close(); return; }
+  const b = e.target.closest('[data-ed]');
+  if (!b) return;
+  const a = b.dataset.ed;
+  if (a === 'cerrar') $('editor').close();
+  else if (a === 'sinfoto') { ed.img = ''; ed.fotoCambiada = true; pintarFotoEd(); }
+  else if (a === 'ref') { leerRefs(); ed.v.push(refVacia()); pintarRefs(); }
+  else if (a === 'quitar') { leerRefs(); ed.v.splice(Number(b.dataset.i), 1); pintarRefs(); }
+  else if (a === 'guardar') guardarEditor();
+  else if (a === 'original') {
+    if (!confirm('¿Deshacer tus cambios en este producto y dejarlo como venía en la tarifa?')) return;
+    delete estado.ed[ed.id]; guardar(); $('editor').close(); pintar(); aviso('Producto como en la tarifa');
+  } else if (a === 'borrar') {
+    if (!confirm('¿Borrar este producto de la lista?')) return;
+    productos[ed.id].v.forEach((v) => delete estado.q[v.k]);
+    estado.nuevos = estado.nuevos.filter((x) => x.id !== ed.id); guardar(); $('editor').close(); pintar(); aviso('Producto borrado');
+  }
+});
+function guardarEditor() {
+  leerRefs();
+  const n = $('e-n').value.trim();
+  if (!n) { aviso('Ponle un nombre al producto'); $('e-n').focus(); return; }
+  const id = ed.id || 'n' + Date.now().toString(36);
+  const v = ed.v.filter((x) => x.c || x.f || x.p != null).map((x, i) => ({ k: x.k || id + '-' + Date.now().toString(36) + i, c: x.c, f: x.f, t: x.t || '', p: x.p, u: x.u, iva: x.iva }));
+  const antes = ed.id ? productos[ed.id].v.map((x) => x.k) : [];
+  antes.filter((k) => !v.some((x) => x.k === k)).forEach((k) => delete estado.q[k]);
+  const datos = { n, tag: $('e-tag').value, jp: $('e-jp').value.trim(), nota: $('e-nota').value.trim(), v };
+  if (ed.tarifa) {
+    const c = cambiosDe(productos[ed.id]);
+    Object.assign(c, datos);
+    if (ed.fotoCambiada) c.img = ed.img;
+  } else if (ed.id) {
+    Object.assign(estado.nuevos.find((x) => x.id === ed.id), datos, { img: ed.img });
+  } else {
+    estado.nuevos.push({ id, si: Number($('e-sec').value), oculto: false, img: ed.img, ...datos });
+  }
+  if (!guardar()) return;
+  $('editor').close(); pintar();
+  aviso(ed.id ? 'Producto guardado' : 'Producto añadido');
+  if (!ed.id) document.querySelector('.prod[data-id="' + id + '"]')?.scrollIntoView({ block: 'center' });
+}
 
 function filtrar() {
   const t = $('buscar').value.trim().toLowerCase(), solo = $('soloPedido').getAttribute('aria-pressed') === 'true';
   let visibles = 0;
   document.querySelectorAll('.prod').forEach((a) => {
-    const conPedido = [...a.querySelectorAll('.var')].some((v) => estado.q[v.dataset.c]);
-    const ver = (!t || a.dataset.busca.includes(t)) && (!solo || conPedido);
+    const conPedido = [...a.querySelectorAll('.var')].some((v) => estado.q[v.dataset.k]);
+    const ver = (!t || a.dataset.busca.includes(t)) && (!solo || verInactivos || conPedido);
     a.classList.toggle('oculto', !ver); if (ver) visibles++;
   });
   document.querySelectorAll('section[data-sec]').forEach((s) => s.classList.toggle('oculto', !s.querySelector('.prod:not(.oculto)')));
-  $('nada').classList.toggle('oculto', visibles > 0);
+  const nada = $('nada'); if (nada) nada.classList.toggle('oculto', visibles > 0);
 }
 $('buscar').addEventListener('input', filtrar);
 $('soloPedido').addEventListener('click', (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); filtrar(); });
@@ -229,23 +408,24 @@ function fechaTxt() { const v = estado.d.fecha; if (!v) return ''; const [a, m, 
 function abrirHoja() {
   if (!estado.d.fecha) { const h = new Date(); estado.d.fecha = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); guardar(); }
   CAMPOS.forEach((k) => { $('d-' + k).value = estado.d[k] || ''; });
-  $('resumen').innerHTML = pedidos().map((f) => '<div><span><b>' + f.c + '</b> · ' + esc(f.prod.n) + (f.f ? '<br><small>' + esc(f.f) + '</small>' : '') + '<br><small>' + cantTxt(estado.q[f.c]) + ' ' + esc(ud(f.u)) + (f.p != null ? ' × ' + eur(f.p) : '') + '</small></span><span class="r">' + (f.p != null ? eur(estado.q[f.c] * f.p) : 'a confirmar') + '</span></div>').join('');
+  $('resumen').innerHTML = pedidos().map((f) => '<div><span><b>' + esc(f.c || 'Sin código') + '</b> · ' + esc(f.prod.n) + (f.f ? '<br><small>' + esc(f.f) + '</small>' : '') + '<br><small>' + cantTxt(estado.q[f.k]) + ' ' + esc(ud(f.u)) + (f.p != null ? ' × ' + eur(f.p) : '') + '</small></span><span class="r">' + (f.p != null ? eur(estado.q[f.k] * f.p) : 'a confirmar') + '</span></div>').join('');
   const s = sumas();
   $('sumas').innerHTML = '<p class="grande"><span>Total sin IVA</span><span>' + eur(s.base) + '</span></p><p><span>IVA aproximado</span><span>' + eur(s.iva) + '</span></p><p><span>Total con IVA aproximado</span><span>' + eur(s.base + s.iva) + '</span></p>';
   $('compartir').classList.toggle('oculto', !(navigator.canShare && window.File));
   $('hoja').showModal();
-  precargarFotos();
+  precargarFotos(pedidos().map((f) => f.prod));
 }
 $('verPedido').addEventListener('click', abrirHoja);
 $('cerrar').addEventListener('click', () => $('hoja').close());
 $('hoja').addEventListener('click', (e) => { if (e.target === $('hoja')) $('hoja').close(); });
 
 function aviso(t) { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('ver'), 2200); }
-function nombreArchivo() { return 'Hinoki_pedido_COMINPORT' + (estado.d.fecha ? '_' + estado.d.fecha : '') + '.pdf'; }
+function nombreArchivo(lista) { return 'Hinoki_' + (lista ? 'lista' : 'pedido') + '_COMINPORT' + (estado.d.fecha && !lista ? '_' + estado.d.fecha : '') + '.pdf'; }
 const FOTOS = {};
-function cargarFoto(nombre) {
-  if (FOTOS[nombre]) return FOTOS[nombre];
-  FOTOS[nombre] = new Promise((ok) => {
+function cargarFoto(src) {
+  if (!src) return Promise.resolve(null);
+  if (FOTOS[src]) return FOTOS[src];
+  FOTOS[src] = new Promise((ok) => {
     const img = new Image();
     img.onload = () => {
       const m = 220, k = Math.min(1, m / Math.max(img.naturalWidth, img.naturalHeight));
@@ -254,25 +434,36 @@ function cargarFoto(nombre) {
       ok({ data: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height });
     };
     img.onerror = () => ok(null);
-    img.src = 'fotos/' + nombre + '.jpg';
+    img.src = src;
   });
-  FOTOS[nombre].then((v) => { FOTOS[nombre].listo = v; });
-  return FOTOS[nombre];
+  FOTOS[src].then((v) => { FOTOS[src].listo = v; });
+  return FOTOS[src];
 }
-const precargarFotos = () => Promise.all(pedidos().map((f) => cargarFoto(f.prod.foto)));
+const precargarFotos = (prods) => Promise.all(prods.map((p) => cargarFoto(p.img)));
+const V = [122, 33, 49];
+function pieDePagina(doc, texto) {
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140, 125, 130); doc.text(texto + ' · página ' + i + ' de ' + n, 196, 290, { align: 'right' }); }
+}
+function dibujarFoto(doc, d, prod, caja) {
+  const p = prod && prod.img && FOTOS[prod.img], foto = p && p.listo;
+  if (!foto) return;
+  const r = Math.min(caja / foto.w, caja / foto.h), w = foto.w * r, h = foto.h * r;
+  doc.addImage(foto.data, 'JPEG', d.cell.x + (d.cell.width - w) / 2, d.cell.y + (d.cell.height - h) / 2, w, h);
+}
+function textoProducto(prod, f) { return prod.n + (f && f.f ? '\n' + f.f : '') + (f && f.t ? '\nCOMINPORT: ' + f.t : '') + (prod.tag === 'fresco' ? '\nFresco' : prod.tag === 'cong' ? '\nCongelado' : ''); }
 function crearPdf() {
   if (!window.jspdf) throw new Error('sin-libreria');
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const V = [122, 33, 49];
-  doc.setTextColor(...V); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('HINOKI · Pedido de apertura', 14, 18);
+  doc.setTextColor(...V); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('HINOKI · Pedido', 14, 18);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90, 80, 85);
-  doc.text('Proveedor: COMINPORT · tarifa de noviembre de 2026 · precios sin IVA', 14, 24);
+  doc.text('Proveedor: COMINPORT · tarifa de ' + PEDIDO.tarifa + ' · precios sin IVA', 14, 24);
   const datos = [['Fecha del pedido', fechaTxt()], ['Persona de contacto', estado.d.contacto || ''], ['Entrega secos y congelados', estado.d.entrega || ''], ['Entrega frescos', estado.d.frescos || '']];
   let y = 31;
-  datos.forEach(([k, v], i) => { const x = i % 2 ? 108 : 14; if (i && !(i % 2)) y += 6; doc.setTextColor(120, 110, 115); doc.text(k + ':', x, y); doc.setTextColor(43, 34, 38); doc.text(v || '—', x + doc.getTextWidth(k + ': ') , y); });
+  datos.forEach(([k, v], i) => { const x = i % 2 ? 108 : 14; if (i && !(i % 2)) y += 6; doc.setTextColor(120, 110, 115); doc.text(k + ':', x, y); doc.setTextColor(43, 34, 38); doc.text(v || '—', x + doc.getTextWidth(k + ': '), y); });
   const lista = pedidos();
-  const cuerpo = lista.map((f) => ['', f.c, f.prod.n + (f.f ? '\n' + f.f : '') + (f.t ? '\nCOMINPORT: ' + f.t : '') + (f.prod.tag === 'fresco' ? '\nFresco' : ''), cantTxt(estado.q[f.c]) + ' ' + ud(f.u), f.p != null ? eur(f.p) + ' / ' + ud(f.u) : 'a confirmar', f.p != null ? eur(estado.q[f.c] * f.p) : 'a confirmar']);
+  const cuerpo = lista.map((f) => ['', f.c || '—', textoProducto(f.prod, f), cantTxt(estado.q[f.k]) + ' ' + ud(f.u), f.p != null ? eur(f.p) + ' / ' + ud(f.u) : 'a confirmar', f.p != null ? eur(estado.q[f.k] * f.p) : 'a confirmar']);
   const s = sumas();
   doc.autoTable({
     startY: y + 6, head: [['Foto', 'Código', 'Producto', 'Cantidad', 'Precio sin IVA', 'Total']], body: cuerpo,
@@ -281,13 +472,7 @@ function crearPdf() {
     headStyles: { fillColor: V, textColor: 255 }, footStyles: { fillColor: [247, 236, 238], textColor: V, fontStyle: 'bold' },
     columnStyles: { 0: { cellWidth: 26 }, 1: { fontStyle: 'bold', cellWidth: 17 }, 3: { cellWidth: 20, halign: 'right' }, 4: { cellWidth: 29, halign: 'right' }, 5: { cellWidth: 23, halign: 'right', fontStyle: 'bold' } },
     bodyStyles: { minCellHeight: 24 },
-    didDrawCell: (d) => {
-      if (d.section !== 'body' || d.column.index !== 0) return;
-      const p = FOTOS[lista[d.row.index].prod.foto], foto = p && p.listo;
-      if (!foto) return;
-      const caja = 22, r = Math.min(caja / foto.w, caja / foto.h), w = foto.w * r, h = foto.h * r;
-      doc.addImage(foto.data, 'JPEG', d.cell.x + (d.cell.width - w) / 2, d.cell.y + (d.cell.height - h) / 2, w, h);
-    },
+    didDrawCell: (d) => { if (d.section === 'body' && d.column.index === 0) dibujarFoto(doc, d, lista[d.row.index].prod, 22); },
     alternateRowStyles: { fillColor: [251, 248, 249] }, margin: { left: 14, right: 14 },
   });
   let fy = doc.lastAutoTable.finalY + 8;
@@ -295,32 +480,67 @@ function crearPdf() {
   if (estado.d.obs) { const l = doc.splitTextToSize('Observaciones: ' + estado.d.obs, 182); if (fy + l.length * 5 > 285) { doc.addPage(); fy = 18; } doc.text(l, 14, fy); fy += l.length * 4.5 + 3; }
   if (fy > 285) { doc.addPage(); fy = 18; }
   doc.text('Los productos por kg se cobran por el peso real: su total es aproximado.', 14, fy);
-  const n = doc.getNumberOfPages();
-  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140, 125, 130); doc.text('Hinoki · pedido COMINPORT · página ' + i + ' de ' + n, 196, 290, { align: 'right' }); }
+  pieDePagina(doc, 'Hinoki · pedido COMINPORT');
   return doc;
 }
-async function conPdf(fn) {
-  try {
-    if (pedidos().some((f) => !(FOTOS[f.prod.foto] && FOTOS[f.prod.foto].listo !== undefined))) await precargarFotos();
-    fn(crearPdf());
-  }
+// Todos los productos que se compran, con la casilla de cantidad en blanco (o con lo ya apuntado) para pedir en papel.
+function crearLista() {
+  if (!window.jspdf) throw new Error('sin-libreria');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  doc.setTextColor(...V); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('HINOKI · Lista de pedido', 14, 18);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90, 80, 85);
+  doc.text('Proveedor: COMINPORT · tarifa de ' + PEDIDO.tarifa + ' · precios sin IVA', 14, 24);
+  doc.setTextColor(43, 34, 38);
+  doc.text('Fecha: ____________________     Pide: ______________________________', 14, 32);
+  const meta = [], cuerpo = [];
+  secciones.forEach((s) => {
+    const prods = s.prods.filter((p) => !p.oculto);
+    if (!prods.length) return;
+    cuerpo.push([{ content: s.titulo, colSpan: 5, styles: { fillColor: [247, 236, 238], textColor: V, fontStyle: 'bold', fontSize: 10, minCellHeight: 0 } }]); meta.push(null);
+    prods.forEach((p) => {
+      const vs = p.v.length ? p.v : [null];
+      vs.forEach((f) => {
+        const q = f && estado.q[f.k];
+        cuerpo.push(['', f ? f.c || '—' : '—', textoProducto(p, f), f && f.p != null ? eur(f.p) + ' / ' + ud(f.u) : 'sin precio', q ? cantTxt(q) + ' ' + ud(f.u) : '']);
+        meta.push(p);
+      });
+    });
+  });
+  doc.autoTable({
+    startY: 38, head: [['Foto', 'Código', 'Producto', 'Precio sin IVA', 'Cantidad']], body: cuerpo,
+    styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.8, textColor: [43, 34, 38], valign: 'middle', lineColor: [226, 207, 213], lineWidth: 0.2 },
+    headStyles: { fillColor: V, textColor: 255 },
+    columnStyles: { 0: { cellWidth: 20 }, 1: { fontStyle: 'bold', cellWidth: 17 }, 3: { cellWidth: 28, halign: 'right' }, 4: { cellWidth: 30, halign: 'center', fontStyle: 'bold', fontSize: 11 } },
+    bodyStyles: { minCellHeight: 18 },
+    didDrawCell: (d) => { if (d.section === 'body' && d.column.index === 0 && meta[d.row.index]) dibujarFoto(doc, d, meta[d.row.index], 16); },
+    margin: { left: 14, right: 14 },
+  });
+  pieDePagina(doc, 'Hinoki · lista de pedido COMINPORT');
+  return doc;
+}
+async function conPdf(prods, crear, fn) {
+  try { await precargarFotos(prods); fn(crear()); }
   catch (e) { aviso(e.message === 'sin-libreria' ? 'Hace falta conexión a internet para crear el PDF' : 'No se pudo crear el PDF'); }
 }
-$('descargar').addEventListener('click', () => conPdf((doc) => doc.save(nombreArchivo())));
-$('compartir').addEventListener('click', () => conPdf(async (doc) => {
-  const archivo = new File([doc.output('blob')], nombreArchivo(), { type: 'application/pdf' });
+async function enviar(doc, nombre, texto) {
+  const archivo = new File([doc.output('blob')], nombre, { type: 'application/pdf' });
   if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo], title: 'Pedido Hinoki', text: 'Pedido de apertura de Hinoki para COMINPORT' }); }
-    catch (e) { if (e.name !== 'AbortError') doc.save(nombreArchivo()); }
-  } else doc.save(nombreArchivo());
-}));
+    try { await navigator.share({ files: [archivo], title: 'Hinoki', text: texto }); }
+    catch (e) { if (e.name !== 'AbortError') doc.save(nombre); }
+  } else doc.save(nombre);
+}
+const prodsPedido = () => pedidos().map((f) => f.prod);
+$('descargar').addEventListener('click', () => conPdf(prodsPedido(), crearPdf, (doc) => doc.save(nombreArchivo())));
+$('compartir').addEventListener('click', () => conPdf(prodsPedido(), crearPdf, (doc) => enviar(doc, nombreArchivo(), 'Pedido de Hinoki para COMINPORT')));
+$('listaPdf').addEventListener('click', () => { aviso('Preparando la lista…'); conPdf(Object.values(productos).filter((p) => !p.oculto), crearLista, (doc) => enviar(doc, nombreArchivo(true), 'Lista de pedido de Hinoki')); });
 $('copiar').addEventListener('click', async () => {
   const s = sumas();
   const lineas = ['Pedido HINOKI · COMINPORT' + (fechaTxt() ? ' · ' + fechaTxt() : '')];
   if (estado.d.entrega) lineas.push('Entrega secos y congelados: ' + estado.d.entrega);
   if (estado.d.frescos) lineas.push('Entrega frescos: ' + estado.d.frescos);
   lineas.push('');
-  pedidos().forEach((f) => lineas.push(f.c + ' · ' + f.prod.n + (f.f ? ' (' + f.f + ')' : '') + ' → ' + cantTxt(estado.q[f.c]) + ' ' + ud(f.u)));
+  pedidos().forEach((f) => lineas.push((f.c || 'Sin código') + ' · ' + f.prod.n + (f.f ? ' (' + f.f + ')' : '') + ' → ' + cantTxt(estado.q[f.k]) + ' ' + ud(f.u)));
   lineas.push('', 'Total aproximado sin IVA: ' + eur(s.base));
   if (estado.d.obs) lineas.push('Observaciones: ' + estado.d.obs);
   if (estado.d.contacto) lineas.push('Contacto: ' + estado.d.contacto);
@@ -328,10 +548,10 @@ $('copiar').addEventListener('click', async () => {
   catch (e) { aviso('No se pudo copiar en este navegador'); }
 });
 $('vaciar').addEventListener('click', () => {
-  if (!confirm('¿Vaciar todo el pedido? Se borran las cantidades y los datos de entrega.')) return;
-  estado = { q: {}, d: {} }; guardar(); $('hoja').close(); pintar(); actualizarPie(); filtrar();
+  if (!confirm('¿Vaciar el pedido? Se borran las cantidades y los datos de entrega. Los productos que añadiste o cambiaste se quedan.')) return;
+  estado.q = {}; estado.d = {}; guardar(); $('hoja').close(); pintar();
 });
-pintar(); actualizarPie();
+pintar();
 </script>
 </body>
 </html>
