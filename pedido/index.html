@@ -146,7 +146,7 @@ dialog::backdrop { background: rgba(43,34,38,.45); }
     <div class="sumas" id="sumas"></div>
     <div class="acciones">
       <button class="btn" id="compartir" type="button">Enviar PDF (WhatsApp, correo…)</button>
-      <button class="btn sec" id="descargar" type="button">Descargar PDF</button>
+      <button class="btn sec" id="descargar" type="button">Guardar PDF</button>
       <button class="btn sec" id="copiar" type="button">Copiar como texto</button>
     </div>
     <p class="leve">Los productos por kg se cobran por el peso real: su total es aproximado.</p>
@@ -411,7 +411,7 @@ function abrirHoja() {
   $('resumen').innerHTML = pedidos().map((f) => '<div><span><b>' + esc(f.c || 'Sin código') + '</b> · ' + esc(f.prod.n) + (f.f ? '<br><small>' + esc(f.f) + '</small>' : '') + '<br><small>' + cantTxt(estado.q[f.k]) + ' ' + esc(ud(f.u)) + (f.p != null ? ' × ' + eur(f.p) : '') + '</small></span><span class="r">' + (f.p != null ? eur(estado.q[f.k] * f.p) : 'a confirmar') + '</span></div>').join('');
   const s = sumas();
   $('sumas').innerHTML = '<p class="grande"><span>Total sin IVA</span><span>' + eur(s.base) + '</span></p><p><span>IVA aproximado</span><span>' + eur(s.iva) + '</span></p><p><span>Total con IVA aproximado</span><span>' + eur(s.base + s.iva) + '</span></p>';
-  $('compartir').classList.toggle('oculto', !(navigator.canShare && window.File));
+  $('compartir').textContent = puedeCompartir() ? 'Enviar PDF (WhatsApp, correo…)' : 'Abrir PDF para enviar';
   $('hoja').showModal();
   precargarFotos(pedidos().map((f) => f.prod));
 }
@@ -523,15 +523,30 @@ async function conPdf(prods, crear, fn) {
   try { await precargarFotos(prods); fn(crear()); }
   catch (e) { aviso(e.message === 'sin-libreria' ? 'Hace falta conexión a internet para crear el PDF' : 'No se pudo crear el PDF'); }
 }
+// Dentro de Kumi Mara (marco) se usa el «compartir» de la app; en la app instalada o en el navegador de WhatsApp
+// no se puede descargar, así que se abre el PDF en pantalla y desde ahí se envía o se guarda.
+function navegadores() { const ns = [navigator]; try { if (window.top !== window && window.top.navigator) ns.unshift(window.top.navigator); } catch (e) {} return ns; }
+const puedeCompartir = () => navegadores().some((n) => n.canShare && n.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }));
+const esMovil = () => matchMedia('(pointer: coarse)').matches;
+function abrirPdf(doc, nombre) {
+  const blob = doc.output('blob'), url = URL.createObjectURL(blob);
+  if (!esMovil()) { const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); return; }
+  let w = null;
+  try { w = (window.top || window).open(url, '_blank'); } catch (e) { w = window.open(url, '_blank'); }
+  if (!w) location.href = url;
+  aviso('PDF abierto: usa el botón de compartir o guardar de esa pantalla');
+}
 async function enviar(doc, nombre, texto) {
   const archivo = new File([doc.output('blob')], nombre, { type: 'application/pdf' });
-  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo], title: 'Hinoki', text: texto }); }
-    catch (e) { if (e.name !== 'AbortError') doc.save(nombre); }
-  } else doc.save(nombre);
+  for (const n of navegadores()) {
+    if (!(n.canShare && n.canShare({ files: [archivo] }))) continue;
+    try { await n.share({ files: [archivo], title: 'Hinoki', text: texto }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  abrirPdf(doc, nombre);
 }
 const prodsPedido = () => pedidos().map((f) => f.prod);
-$('descargar').addEventListener('click', () => conPdf(prodsPedido(), crearPdf, (doc) => doc.save(nombreArchivo())));
+$('descargar').addEventListener('click', () => conPdf(prodsPedido(), crearPdf, (doc) => abrirPdf(doc, nombreArchivo())));
 $('compartir').addEventListener('click', () => conPdf(prodsPedido(), crearPdf, (doc) => enviar(doc, nombreArchivo(), 'Pedido de Hinoki para COMINPORT')));
 $('listaPdf').addEventListener('click', () => { aviso('Preparando la lista…'); conPdf(Object.values(productos).filter((p) => !p.oculto), crearLista, (doc) => enviar(doc, nombreArchivo(true), 'Lista de pedido de Hinoki')); });
 $('copiar').addEventListener('click', async () => {
